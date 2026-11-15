@@ -305,7 +305,7 @@ public class ExperimentalSpecRequestServiceTests
     }
 
     [Fact]
-    public async Task UnrunFromBalanceIdAsync_WhenPosted_Returns409()
+    public async Task UnrunFromBalanceIdAsync_WhenPosted_Succeeds()
     {
         var balance = BuildBalance((TestUuid, "Pyromancer", true));
         var (service, db) = CreateService();
@@ -318,10 +318,10 @@ public class ExperimentalSpecRequestServiceTests
 
             var result = await service.UnrunFromBalanceIdAsync(balanceId, CancellationToken.None);
 
-            Assert.False(result.Success);
-            Assert.Equal(409, result.StatusCode);
-            Assert.Equal("Balance already confirmed.", result.Message);
-            await AssertBalanceLogPresentAsync(db, balanceId);
+            Assert.True(result.Success);
+            Assert.Single(result.Data!.Restored);
+            Assert.Equal(TestUuid, result.Data.Restored[0].Uuid);
+            await AssertBalanceLogRemovedAsync(db, balanceId);
         }
     }
 
@@ -334,7 +334,30 @@ public class ExperimentalSpecRequestServiceTests
         {
             var balanceId = await SeedBalanceLogAsync(db, balance);
             var log = await db.ExperimentalBalanceLogs.SingleAsync(x => x.BalanceId == balanceId);
+            log.Posted = true;
             log.Counted = true;
+            await db.SaveChangesAsync();
+
+            var result = await service.UnrunFromBalanceIdAsync(balanceId, CancellationToken.None);
+
+            Assert.False(result.Success);
+            Assert.Equal(409, result.StatusCode);
+            Assert.Equal("Balance must be uninput before unrun.", result.Message);
+            await AssertBalanceLogPresentAsync(db, balanceId);
+        }
+    }
+
+    [Fact]
+    public async Task UnrunFromBalanceIdAsync_WhenUncountedInput_Returns409()
+    {
+        var balance = BuildBalance((TestUuid, "Pyromancer", true));
+        var (service, db) = CreateService();
+        await using (db)
+        {
+            var balanceId = await SeedBalanceLogAsync(db, balance);
+            var log = await db.ExperimentalBalanceLogs.SingleAsync(x => x.BalanceId == balanceId);
+            log.Posted = true;
+            log.Uncount = true;
             await db.SaveChangesAsync();
 
             var result = await service.UnrunFromBalanceIdAsync(balanceId, CancellationToken.None);

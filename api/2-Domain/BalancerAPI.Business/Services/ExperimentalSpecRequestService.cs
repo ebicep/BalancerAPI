@@ -98,12 +98,6 @@ public sealed class ExperimentalSpecRequestService(IDbContextFactory<BalancerDbC
             return UnrunFail(404, "Balance log not found.");
         }
 
-        if (log.Posted)
-        {
-            await tx.RollbackAsync(cancellationToken);
-            return UnrunFail(409, "Balance already confirmed.");
-        }
-
         if (log.Counted || log.Uncount == true)
         {
             await tx.RollbackAsync(cancellationToken);
