@@ -620,7 +620,7 @@ public sealed class ExperimentalBalanceService(
     }
 
     /// <summary>Port of getLineupsNew from ExperimentalBalanceSpec.md (TS).</summary>
-    internal static string[] GetLineupsNew(int playerCount, Random random)
+    public static string[] GetLineupsNew(int playerCount, Random random)
     {
         var dmgSpecs = ExperimentalSpecs.Damage;
         var tankSpecs = ExperimentalSpecs.Tank;

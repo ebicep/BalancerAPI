@@ -2,6 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace BalancerAPI.Business.Services;
 
+public sealed record ExperimentalLineupResponse(
+    [property: JsonPropertyName("player_count")] int PlayerCount,
+    [property: JsonPropertyName("specs")] IReadOnlyList<string> Specs,
+    [property: JsonPropertyName("seed")] int? Seed);
+
 public sealed record ExperimentalBalanceRequest(
     [property: JsonPropertyName("players")] IReadOnlyList<Guid> Players);
 

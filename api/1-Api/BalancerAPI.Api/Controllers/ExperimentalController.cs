@@ -26,6 +26,27 @@ public class ExperimentalController(
     IPlayerKeyResolver playerKeyResolver,
     BalancerDbContext dbContext) : ControllerBase
 {
+    [HttpGet("lineup")]
+    [MapToApiVersion("1.0")]
+    [Authorize(Policy = ApiPermissions.ExperimentalRead)]
+    [ProducesResponseType(typeof(ExperimentalLineupResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public ActionResult<ExperimentalLineupResponse> GetLineup(
+        [FromQuery] int playerCount,
+        [FromQuery] int? seed = null)
+    {
+        if (playerCount is < 6 or > 14)
+        {
+            return Problem(
+                detail: "playerCount must be between 6 and 14.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var random = seed.HasValue ? new Random(seed.Value) : Random.Shared;
+        var specs = ExperimentalBalanceService.GetLineupsNew(playerCount, random);
+        return Ok(new ExperimentalLineupResponse(playerCount, specs, seed));
+    }
+
     [HttpGet("logs")]
     [MapToApiVersion("1.0")]
     [Authorize(Policy = ApiPermissions.ExperimentalRead)]

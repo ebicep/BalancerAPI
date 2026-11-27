@@ -2390,6 +2390,34 @@ public class ExperimentalControllerTests
             "The requested resource was not found.");
     }
 
+    [Theory]
+    [InlineData(12)]
+    [InlineData(14)]
+    public void GetLineup_WhenValid_ReturnsSpecsOfExpectedLength(int playerCount)
+    {
+        var controller = CreateController(Mock.Of<ISpecWeightsService>());
+
+        var result = controller.GetLineup(playerCount, seed: 42);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var body = Assert.IsType<ExperimentalLineupResponse>(ok.Value);
+        Assert.Equal(playerCount, body.PlayerCount);
+        Assert.Equal(playerCount, body.Specs.Count);
+        Assert.Equal(42, body.Seed);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(15)]
+    public void GetLineup_WhenPlayerCountOutOfRange_ReturnsBadRequest(int playerCount)
+    {
+        var controller = CreateController(Mock.Of<ISpecWeightsService>());
+
+        var result = controller.GetLineup(playerCount);
+
+        AssertProblem(result.Result!, StatusCodes.Status400BadRequest, "playerCount must be between 6 and 14.");
+    }
+
     [Fact]
     public async Task GetLogs_WhenEmpty_ReturnsZeroCountAndAllSpecKeys()
     {
