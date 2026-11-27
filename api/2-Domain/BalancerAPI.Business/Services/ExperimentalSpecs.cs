@@ -130,21 +130,29 @@ public static class ExperimentalSpecs
     public static IReadOnlyList<string> SpecsForSpecType(string canonicalSpecType) =>
         SpecsInAllOrdered(BySpecType[canonicalSpecType]);
 
+    /// <summary>Fixed DPS slot in experimental lineups (50/50 Avenger/Assassin via <see cref="PickFixedDps"/>).</summary>
+    public static string PickFixedDps(Random random) =>
+        random.NextDouble() < 0.5 ? "Avenger" : "Assassin";
+
+    public static string FixedDpsCounterpart(string fixedDps) =>
+        fixedDps == "Avenger" ? "Assassin" : "Avenger";
+
     public static Dictionary<int, (int Dmg, int Tank, int Heal, string[] Required)> BuildRoleCounts(
         string mainHealer,
-        IReadOnlyList<string> tankPicks)
+        IReadOnlyList<string> tankPicks,
+        string fixedDps)
     {
         return new Dictionary<int, (int Dmg, int Tank, int Heal, string[] Required)>
         {
-            [6] = (2, 0, 1, ["Avenger", tankPicks[0], mainHealer]),
-            [7] = (2, 0, 1, ["Avenger", tankPicks[0], tankPicks[1], mainHealer]),
-            [8] = (2, 2, 1, ["Avenger", "Defender", mainHealer]),
-            [9] = (2, 2, 2, ["Avenger", "Defender", mainHealer]),
-            [10] = (3, 2, 2, ["Avenger", "Defender", "Aquamancer"]),
-            [11] = (3, 3, 2, ["Avenger", "Defender", "Aquamancer"]),
-            [12] = (3, 3, 2, ["Avenger", "Defender", "Earthwarden", "Aquamancer"]),
-            [13] = (4, 3, 3, ["Avenger", "Defender", "Aquamancer"]),
-            [14] = (4, 4, 2, ["Avenger", "Defender", "Aquamancer", "Luminary"])
+            [6] = (2, 0, 1, [fixedDps, tankPicks[0], mainHealer]),
+            [7] = (2, 0, 1, [fixedDps, tankPicks[0], tankPicks[1], mainHealer]),
+            [8] = (2, 2, 1, [fixedDps, "Defender", mainHealer]),
+            [9] = (2, 2, 2, [fixedDps, "Defender", mainHealer]),
+            [10] = (3, 2, 2, [fixedDps, "Defender", "Aquamancer"]),
+            [11] = (3, 3, 2, [fixedDps, "Defender", "Aquamancer"]),
+            [12] = (3, 3, 2, [fixedDps, "Defender", "Earthwarden", "Aquamancer"]),
+            [13] = (4, 3, 3, [fixedDps, "Defender", "Aquamancer"]),
+            [14] = (4, 4, 2, [fixedDps, "Defender", "Aquamancer", "Luminary"])
         };
     }
 

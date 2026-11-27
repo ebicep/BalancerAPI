@@ -20,4 +20,26 @@ public class ExperimentalBalanceLineupTests
         var lineup = ExperimentalBalanceService.GetLineupsNew(teamSize, random);
         Assert.Equal(teamSize, lineup.Length);
     }
+
+    [Fact]
+    public void GetLineupsNew_UsesAvengerOrAssassinInRequiredSlotNotBoth()
+    {
+        var sawAvenger = false;
+        var sawAssassin = false;
+        for (var seed = 0; seed < 500; seed++)
+        {
+            var lineup = ExperimentalBalanceService.GetLineupsNew(8, new Random(seed));
+            var hasAvenger = lineup.Contains("Avenger");
+            var hasAssassin = lineup.Contains("Assassin");
+            Assert.True(hasAvenger ^ hasAssassin, $"seed {seed}: expected exactly one of Avenger/Assassin");
+            sawAvenger |= hasAvenger;
+            sawAssassin |= hasAssassin;
+            if (sawAvenger && sawAssassin)
+            {
+                break;
+            }
+        }
+
+        Assert.True(sawAvenger && sawAssassin, "Lineup generation should pick Avenger and Assassin over many seeds");
+    }
 }

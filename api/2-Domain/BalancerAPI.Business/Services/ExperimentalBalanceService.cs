@@ -627,13 +627,16 @@ public sealed class ExperimentalBalanceService(
         var pickSpecs = ExperimentalSpecs.TankPicks.ToArray();
         var healSpecs = ExperimentalSpecs.Heal;
         var mainHealer = random.NextDouble() < 0.5 ? "Luminary" : "Aquamancer";
+        var fixedDps = ExperimentalSpecs.PickFixedDps(random);
         ShuffleInPlace(pickSpecs, random);
 
-        var roleCounts = ExperimentalSpecs.BuildRoleCounts(mainHealer, pickSpecs);
+        var roleCounts = ExperimentalSpecs.BuildRoleCounts(mainHealer, pickSpecs, fixedDps);
 
         var (dmg, tank, heal, required) = roleCounts[playerCount];
         var lineup = new List<string>(required);
         var used = new HashSet<string>(required, StringComparer.Ordinal);
+        var excludeExtraFixedDpsFromDmgPicks =
+            ExperimentalSpecs.FixedDpsCounterpart(fixedDps);
 
         string[] Pick(string[] pool, int count)
         {
@@ -641,7 +644,7 @@ public sealed class ExperimentalBalanceService(
             ShuffleInPlace(available, random);
             if (playerCount is 7 or 8)
             {
-                available = available.Where(s => s != "Assassin").ToList();
+                available = available.Where(s => s != excludeExtraFixedDpsFromDmgPicks).ToList();
             }
 
             return available.Take(count).ToArray();
